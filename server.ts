@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import { v4 as uuidv4 } from "uuid";
 import { Charger, Connector, Location, locationList } from "./db";
+import fs from "fs";
+import path from "path";
 
 type Session = {
   sessionId: string;
@@ -49,6 +51,30 @@ const vehicle = {
   maxChargeKW: 50,
   initialSoC: 40,
 };
+
+/**
+ * Get avatar
+ */
+app.get("/api/v1/avatar/:userId", (req, res) => {
+  const userId = req.params.userId;
+  const exts = ["jpg", "png", "jpeg"];
+  let found = false;
+  for (const ext of exts) {
+    const filePath = path.join(
+      __dirname,
+      "public/avatars/",
+      `${userId}.${ext}`,
+    );
+    if (fs.existsSync(filePath)) {
+      res.sendFile(filePath);
+      found = true;
+      break;
+    }
+  }
+  if (!found) {
+    res.sendFile(path.join(__dirname, "public/avatars/default.png"));
+  }
+});
 
 /**
  * Get locations
